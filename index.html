@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CUBNEST – Your Baby, Our Hero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mint: #BDF5E3;
+      --mint-dk: #7EE8C6;
+      --pink: #F8C8DC;
+      --pink-dk: #F0A0C0;
+      --orange: #FF6B35;
+      --orange-lt: #FF8C5A;
+      --orange-glow: rgba(255,107,53,0.18);
+      --cream: #FFFDF8;
+      --cream-dk: #FFF3E8;
+      --brown: #5C3D2E;
+      --dark: #1A1018;
+      --dark2: #241B22;
+      --text: #2A2A2A;
+      --mid: #666;
+      --light: #aaa;
+      --white: #fff;
+      --r: 20px;
+      --rs: 12px;
+      --sh: 0 8px 32px rgba(0,0,0,0.08);
+      --sh2: 0 20px 56px rgba(0,0,0,0.15);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden}
+    .view{display:none;min-height:100vh}
+    .view.active{display:block}
+    img{max-width:100%}
+
+    /* ── HEADER ─────────────────────────────────── */
+    header{
+      position:sticky;top:0;z-index:100;
+      background:rgba(255,253,248,0.96);backdrop-filter:blur(14px);
+      padding:14px 24px;display:flex;justify-content:space-between;align-items:center;
+      border-bottom:1px solid rgba(0,0,0,0.06);box-shadow:0 2px 20px rgba(0,0,0,0.05);
+    }
+    .logo-name{font-family:'Fredoka One',cursive;font-size:30px;color:var(--orange);letter-spacing:1px;line-height:1}
+    .logo-tag{font-size:11px;color:var(--mid);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+    .hamburger{width:42px;height:42px;display:flex;flex-direction:column;justify-content:center;gap:6px;cursor:pointer;padding:6px;border-radius:10px;transition:background .2s}
+    .hamburger:hover{background:var(--mint)}
+    .hamburger span{display:block;height:2.5px;background:var(--text);border-radius:2px;transition:all .3s}
+
+    /* ── DRAWER ──────────────────────────────────── */
+    .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+    .drawer-overlay.open{opacity:1;pointer-events:all}
+    .drawer{position:fixed;top:0;right:-320px;width:300px;height:100vh;background:var(--white);z-index:201;padding:28px 22px;transition:right .35s cubic-bezier(.4,0,.2,1);border-radius:20px 0 0 20px;box-shadow:-8px 0 48px rgba(0,0,0,0.18)}
+    .drawer.open{right:0}
+    .drawer-close{display:flex;justify-content:flex-end;margin-bottom:28px}
+    .drawer-close button{width:36px;height:36px;border:none;background:var(--cream-dk);border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .drawer nav{display:flex;flex-direction:column;gap:6px}
+    .drawer nav a{font-size:17px;font-weight:700;color:var(--text);text-decoration:none;padding:13px 16px;border-radius:var(--rs);transition:all .2s;display:flex;align-items:center;gap:12px}
+    .drawer nav a:hover{background:var(--mint);color:var(--brown)}
+    .nav-icon{font-size:20px}
+    .drawer-cta{margin-top:24px;width:100%;background:var(--orange);color:white;border:none;padding:16px;border-radius:100px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .3s;box-shadow:0 6px 20px rgba(255,107,53,.35)}
+    .drawer-cta:hover{background:var(--orange-lt);transform:translateY(-2px)}
+
+    /* ── BUTTONS ──────────────────────────────────── */
+    .btn-primary{background:var(--orange);color:white;border:none;padding:15px 30px;border-radius:100px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .3s;box-shadow:0 8px 24px rgba(255,107,53,.35);letter-spacing:.3px}
+    .btn-primary:hover{background:var(--orange-lt);transform:translateY(-3px);box-shadow:0 12px 32px rgba(255,107,53,.45)}
+    .btn-primary:active{transform:translateY(-1px)}
+    .btn-secondary{background:transparent;color:var(--text);border:2px solid rgba(0,0,0,.12);padding:13px 26px;border-radius:100px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s}
+    .btn-secondary:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-glow)}
+    .back-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:white;padding:10px 20px;border-radius:100px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+    .back-btn:hover{background:rgba(255,255,255,.18)}
+
+    /* ── HERO ─────────────────────────────────────── */
+    .hero{padding:48px 24px 64px;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:calc(100vh - 76px)}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--pink);color:var(--brown);font-size:13px;font-weight:800;padding:8px 18px;border-radius:100px;margin-bottom:22px;letter-spacing:.5px}
+    .hero-heading{font-family:'Fredoka One',cursive;font-size:clamp(38px,5.5vw,68px);line-height:1.1;color:var(--text);margin-bottom:20px}
+    .hero-heading .hi{color:var(--orange);position:relative;display:inline-block}
+    .hero-heading .hi::after{content:'';position:absolute;bottom:-4px;left:0;width:100%;height:5px;background:var(--mint);border-radius:4px}
+    .hero-sub{font-size:16px;color:var(--mid);line-height:1.75;margin-bottom:36px;max-width:420px}
+    .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+    .hero-trust{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap;border-top:1px solid rgba(0,0,0,.07);padding-top:28px}
+    .trust-item{display:flex;flex-direction:column}
+    .trust-num{font-family:'Fredoka One',cursive;font-size:26px;color:var(--orange)}
+    .trust-label{font-size:12px;color:var(--mid);font-weight:700;letter-spacing:.5px}
+    .hero-left{animation:slideL .8s ease both}
+    .hero-right{animation:slideR .8s .2s ease both;opacity:0}
+    @keyframes slideL{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes slideR{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+    /* ── SLIDER ───────────────────────────────────── */
+    .book-slider{position:relative;height:440px;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,#e8f8f0 0%,#fce4ed 100%)}
+    .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .8s ease}
+    .slide.active{opacity:1}
+    .book-mockup{width:220px;height:310px;border-radius:8px 20px 20px 8px;position:relative;box-shadow:-14px 16px 48px rgba(0,0,0,.28),-4px 4px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;text-align:center;overflow:hidden}
+    .book-mockup::before{content:'';position:absolute;left:0;top:0;bottom:0;width:18px;background:rgba(0,0,0,.18);border-radius:8px 0 0 8px}
+    .book-sl{position:absolute;left:20px;top:0;bottom:0;width:1.5px;background:rgba(255,255,255,.25)}
+    .slide-dots{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;cursor:pointer}
+    .dot{width:8px;height:8px;border-radius:50%;background:rgba(100,80,80,.3);transition:all .3s;cursor:pointer}
+    .dot.active{background:var(--orange);width:24px;border-radius:4px}
+    .sl-float{position:absolute;top:20px;right:20px;background:white;padding:10px 16px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:13px;font-weight:800;color:var(--text);animation:fl 3s ease-in-out infinite}
+    .sl-float2{position:absolute;bottom:60px;left:16px;background:white;padding:10px 14px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.1);font-size:12px;font-weight:700;color:var(--text);animation:fl 3s .8s ease-in-out infinite}
+    @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .bk-title{font-family:'Fredoka One',cursive;font-size:18px;color:white;margin:10px 0 6px;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+    .bk-sub{font-size:11px;color:rgba(255,255,255,.85);font-weight:700;line-height:1.5}
+    .bk-emoji{font-size:52px;margin-bottom:4px}
+    .bk-stars{font-size:15px;margin-top:8px}
+
+    /* ── STATS BAR ────────────────────────────────── */
+    .stats-bar{background:var(--text);padding:14px 24px;display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
+    .stat-item{color:white;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+    .stat-icon{font-size:17px}
+
+    /* ── SECTIONS ─────────────────────────────────── */
+    .section{padding:80px 24px;max-width:1200px;margin:0 auto}
+    .sec-label{text-align:center;font-size:11px;font-weight:900;letter-spacing:3.5px;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+    .sec-title{text-align:center;font-family:'Fredoka One',cursive;font-size:clamp(28px,4vw,50px);color:var(--text);margin-bottom:14px;line-height:1.15}
+    .sec-sub{text-align:center;color:var(--mid);font-size:15px;max-width:500px;margin:0 auto 52px;line-height:1.75}
+
+    /* ── HOW IT WORKS ─────────────────────────────── */
+    .how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+    .how-card{background:white;border-radius:var(--r);padding:36px 26px;text-align:center;position:relative;box-shadow:var(--sh);transition:all .35s;border:2px solid transparent}
+    .how-card:hover{transform:translateY(-10px);box-shadow:var(--sh2);border-color:var(--mint)}
+    .step-num{position:absolute;top:-16px;left:22px;width:36px;height:36px;background:var(--orange);color:white;border-radius:50%;font-family:'Fredoka One',cursive;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(255,107,53,.4)}
+    .how-icon{font-size:52px;margin-bottom:18px;display:block}
+    .how-card h3{font-family:'Fredoka One',cursive;font-size:21px;margin-bottom:10px}
+    .how-card p{font-size:14px;color:var(--mid);line-height:1.75}
+
+    /* ── FEATURED PRODUCTS PREVIEW ────────────────── */
+    .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+    .feat-card{background:white;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:all .3s;cursor:pointer}
+    .feat-card:hover{transform:translateY(-6px);box-shadow:var(--sh2)}
+    .feat-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative}
+    .feat-body{padding:20px}
+    .feat-name{font-family:'Fredoka One',cursive;font-size:18px;margin-bottom:8px}
+    .feat-price{font-size:17px;font-weight:800;color:var(--orange);margin-bottom:14px}
+    .feat-btn{background:var(--mint);color:var(--brown);border:none;padding:10px 22px;border-radius:100px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;transition:all .2s}
+    .feat-btn:hover{background:var(--mint-dk)}
+
+    /* ── FAQ ──────────────────────────────────────── */
+    .faq-wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+    .faq-item{background:white;border-radius:var(--rs);overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+    .faq-q{padding:18px 22px;font-weight:800;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .2s;user-select:none}
+    .faq-q:hover{background:var(--cream)}
+    .faq-q .faq-icon{font-size:20px;transition:transform .3s;font-style:normal;flex-shrink:0}
+    .faq-item.open .faq-icon{transform:rotate(45deg)}
+    .faq-a{padding:0 22px;font-size:14px;color:var(--mid);line-height:1.75;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s}
+    .faq-item.open .faq-a{max-height:200px;padding-bottom:18px}
+
+    /* ── REVIEWS ──────────────────────────────────── */
+    .reviews-section{background:linear-gradient(135deg,#e8faf2 0%,#fce4ed 100%);padding:80px 24px}
+    .reviews-inner{max-width:1200px;margin:0 auto}
+    .reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;margin-top:48px}
+    .review-card{background:white;border-radius:var(--r);padding:26px;box-shadow:0 4px 24px rgba(0,0,0,.07);transition:transform .3s}
+    .review-card:hover{transform:translateY(-4px)}
+    .review-stars{color:#FFB800;font-size:18px;margin-bottom:14px;letter-spacing:2px}
+    .review-text{font-size:14px;color:var(--text);line-height:1.75;margin-bottom:20px;font-style:italic}
+    .review-author{display:flex;align-items:center;gap:12px}
+    .review-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:white;flex-shrink:0}
+    .review-name{font-weight:800;font-size:14px}
+    .review-loc{font-size:12px;color:var(--mid)}
+
+    /* ── FOOTER ───────────────────────────────────── */
+    footer{background:var(--text);color:white;padding:56px 24px 24px}
+    .footer-inner{max-width:1200px;margin:0 auto}
+    .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;margin-bottom:40px}
+    .footer-logo{font-family:'Fredoka One',cursive;font-size:28px;color:var(--orange);margin-bottom:12px}
+    .footer-desc{font-size:14px;color:rgba(255,255,255,.55);line-height:1.75}
+    .footer-socials{display:flex;gap:12px;margin-top:20px}
+    .footer-social{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:background .2s}
+    .footer-social:hover{background:var(--orange)}
+    .footer-col h4{font-weight:800;font-size:13px;margin-bottom:18px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5)}
+    .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .footer-col ul li a{color:rgba(255,255,255,.6);text-decoration:none;font-size:14px;transition:color .2s}
+    .footer-col ul li a:hover{color:var(--orange)}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:8px}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       PRODUCTS VIEW
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #view-products{background:var(--dark)}
+    .products-header{padding:28px 24px 0;max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+    .products-title{font-family:'Fredoka One',cursive;font-size:clamp(28px,4.5vw,52px);color:white;line-height:1.1}
+    .products-title span{color:var(--orange)}
+    .products-sub{color:rgba(255,255,255,.5);font-size:14px;margin-top:8px}
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:36px 24px 60px;max-width:1200px;margin:0 auto}
+    .product-card{background:#2A1F28;border-radius:20px;overflow:hidden;border:1.5px solid rgba(255,255,255,.06);transition:all .3s;cursor:pointer}
+    .product-card:hover{transform:translateY(-10px);border-color:var(--orange);box-shadow:0 20px 56px rgba(255,107,53,.2)}
+    .product-img{height:170px;display:flex;align-items:center;justify-content:center;font-size:62px;position:relative;overflow:hidden}
+    .product-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.2))}
+    .product-info{padding:18px 20px}
+    .product-name{font-family:'Fredoka One',cursive;font-size:18px;color:white;margin-bottom:6px}
+    .product-desc{font-size:12px;color:rgba(255,255,255,.45);margin-bottom:12px;line-height:1.5}
+    .product-price-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .product-price{font-size:22px;font-weight:900;color:var(--orange)}
+    .product-mrp{font-size:13px;color:rgba(255,255,255,.3);text-decoration:line-through}
+    .product-save{background:rgba(255,107,53,.15);color:var(--orange);font-size:11px;font-weight:800;padding:4px 10px;border-radius:100px}
+    .btn-personalise{width:100%;background:var(--orange);color:white;border:none;padding:12px;border-radius:100px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;transition:all .25s}
+    .btn-personalise:hover{background:var(--orange-lt);transform:scale(1.02)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       PERSONALISE VIEW
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #view-personalise{background:var(--cream);padding-bottom:60px}
+    .form-header{background:white;padding:20px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 16px rgba(0,0,0,.06);flex-wrap:wrap}
+    .form-header-text h2{font-family:'Fredoka One',cursive;font-size:20px}
+    .form-header-text p{font-size:12px;color:var(--mid)}
+    .selected-badge{background:var(--mint);color:var(--brown);padding:6px 14px;border-radius:100px;font-size:12px;font-weight:800;margin-left:auto}
+    .form-container{max-width:660px;margin:36px auto;padding:0 20px}
+    .form-card{background:white;border-radius:var(--r);padding:38px 36px;box-shadow:var(--sh)}
+    .form-title{font-family:'Fredoka One',cursive;font-size:26px;margin-bottom:6px}
+    .form-subtitle{color:var(--mid);font-size:14px;margin-bottom:32px}
+    .form-group{margin-bottom:22px}
+    .form-label{display:block;font-weight:800;font-size:13px;margin-bottom:8px;color:var(--text);letter-spacing:.3px}
+    .req{color:var(--orange)}
+    .form-input{width:100%;padding:13px 18px;border:2px solid #E8E8E8;border-radius:var(--rs);font-family:'Nunito',sans-serif;font-size:15px;color:var(--text);transition:all .2s;background:var(--cream);outline:none;appearance:none}
+    .form-input:focus{border-color:var(--orange);background:white;box-shadow:0 0 0 4px var(--orange-glow)}
+    .form-input.err{border-color:#FF4444;box-shadow:0 0 0 3px rgba(255,68,68,.12)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    select.form-input{cursor:pointer}
+    .gender-toggle{display:flex;gap:10px}
+    .gender-opt{flex:1;padding:13px;border:2px solid #E8E8E8;border-radius:var(--rs);text-align:center;cursor:pointer;font-weight:800;font-size:15px;transition:all .25s;background:var(--cream);user-select:none}
+    .gender-opt:hover:not(.active){border-color:var(--orange);color:var(--orange)}
+    .gender-opt.active{border-color:var(--orange);background:var(--orange);color:white}
+    .upload-area{border:2px dashed #DDD;border-radius:var(--rs);padding:36px 20px;text-align:center;cursor:pointer;transition:all .3s;background:var(--cream);position:relative}
+    .upload-area:hover{border-color:var(--orange);background:var(--orange-glow)}
+    .upload-area.has-img{padding:10px;border-style:solid;border-color:var(--mint-dk)}
+    #photo-preview{width:100%;max-height:190px;object-fit:cover;border-radius:10px;display:none}
+    .upload-icon{font-size:44px;margin-bottom:10px}
+    .upload-text{font-weight:800;font-size:15px;margin-bottom:4px}
+    .upload-hint{font-size:12px;color:var(--mid)}
+    .consent-wrap{display:flex;gap:12px;align-items:flex-start;padding:16px;background:var(--cream);border-radius:var(--rs);border:2px solid #EEE}
+    .consent-wrap input[type="checkbox"]{width:20px;height:20px;accent-color:var(--orange);cursor:pointer;flex-shrink:0;margin-top:2px}
+    .consent-text{font-size:13px;color:var(--mid);line-height:1.65}
+    .err-msg{color:#FF4444;font-size:11px;font-weight:700;margin-top:5px;display:none}
+    .btn-submit{width:100%;background:var(--orange);color:white;border:none;padding:18px;border-radius:100px;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;cursor:pointer;transition:all .3s;box-shadow:0 8px 24px rgba(255,107,53,.35);margin-top:8px;letter-spacing:.3px}
+    .btn-submit:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(255,107,53,.45)}
+    .btn-submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       PREVIEW VIEW
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #view-preview{background:linear-gradient(160deg,#1A1018 0%,#221A20 55%,#1A2028 100%);min-height:100vh;padding:0}
+    .preview-header{padding:22px 24px;display:flex;justify-content:space-between;align-items:center}
+    .preview-content{max-width:840px;margin:0 auto;padding:20px 24px 80px;text-align:center}
+    .preview-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:white;padding:8px 20px;border-radius:100px;font-size:12px;font-weight:800;margin-bottom:22px;border:1px solid rgba(255,255,255,.12);letter-spacing:1px}
+    .preview-title{font-family:'Fredoka One',cursive;font-size:clamp(30px,5vw,56px);color:white;margin-bottom:14px;line-height:1.1}
+    .preview-title .cn{color:var(--orange)}
+    .preview-subtitle{color:rgba(255,255,255,.5);font-size:15px;margin-bottom:52px}
+    .book-showcase{display:flex;justify-content:center;margin-bottom:52px}
+    .book-3d{width:240px;height:320px;position:relative;animation:bkFloat 4s ease-in-out infinite}
+    @keyframes bkFloat{0%,100%{transform:rotateY(-15deg) rotateX(5deg) translateY(0)}50%{transform:rotateY(-15deg) rotateX(5deg) translateY(-18px)}}
+    .bk-cover{position:absolute;inset:0;border-radius:6px 18px 18px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center;box-shadow:-18px 18px 56px rgba(0,0,0,.55),-5px 0 0 rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.1)}
+    .bk-spine{position:absolute;left:0;top:0;bottom:0;width:18px;border-radius:6px 0 0 6px;background:rgba(0,0,0,.22)}
+    .bk-child-photo{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.5);margin-bottom:10px;display:none}
+    .bk-child-initial{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:32px;color:white;margin:0 auto 10px;border:3px solid rgba(255,255,255,.3)}
+    .bk-cover-name{font-family:'Fredoka One',cursive;font-size:22px;color:white;margin:4px 0;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+    .bk-cover-ttl{font-size:11px;color:rgba(255,255,255,.8);font-weight:700;line-height:1.5;margin-top:2px}
+    .bk-cubnest{font-size:10px;color:rgba(255,255,255,.4);font-weight:800;letter-spacing:2px;position:absolute;bottom:14px}
+    .bk-deco{font-size:12px;color:rgba(255,255,255,.5);margin-top:6px}
+    .preview-details{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:28px;margin-bottom:36px;text-align:left;max-width:500px;margin-left:auto;margin-right:auto;margin-bottom:36px}
+    .preview-details h3{color:white;font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:18px}
+    .detail-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+    .detail-row:last-child{border-bottom:none}
+    .d-label{color:rgba(255,255,255,.45)}
+    .d-val{color:white;font-weight:800}
+    .preview-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+    .btn-order{background:var(--orange);color:white;border:none;padding:18px 40px;border-radius:100px;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;cursor:pointer;transition:all .3s;box-shadow:0 8px 32px rgba(255,107,53,.42)}
+    .btn-order:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(255,107,53,.55)}
+    .btn-share{background:rgba(255,255,255,.08);color:white;border:1px solid rgba(255,255,255,.18);padding:16px 30px;border-radius:100px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+    .btn-share:hover{background:rgba(255,255,255,.16)}
+    .preview-guarantee{color:rgba(255,255,255,.35);font-size:12px;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+    /* ── LOADING & TOAST ──────────────────────────── */
+    .loading-overlay{position:fixed;inset:0;background:rgba(255,253,248,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:600;opacity:0;pointer-events:none;transition:opacity .3s}
+    .loading-overlay.show{opacity:1;pointer-events:all}
+    .loading-spinner{width:64px;height:64px;border:4px solid var(--mint);border-top-color:var(--orange);border-radius:50%;animation:spin .9s linear infinite;margin-bottom:24px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-text{font-family:'Fredoka One',cursive;font-size:24px;color:var(--text)}
+    .loading-sub{color:var(--mid);font-size:14px;margin-top:8px}
+    .loading-steps{display:flex;flex-direction:column;gap:6px;margin-top:20px;font-size:13px;color:var(--mid)}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--text);color:white;padding:13px 24px;border-radius:100px;font-weight:700;font-size:14px;z-index:800;transition:transform .4s cubic-bezier(.4,0,.2,1);white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    /* ── ANIMATIONS ───────────────────────────────── */
+    .fade-in{animation:fadeUp .6s ease both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .s1{animation-delay:.1s;opacity:0;animation-fill-mode:both}
+    .s2{animation-delay:.2s;opacity:0;animation-fill-mode:both}
+    .s3{animation-delay:.3s;opacity:0;animation-fill-mode:both}
+    .s4{animation-delay:.4s;opacity:0;animation-fill-mode:both}
+
+    /* ── RESPONSIVE ───────────────────────────────── */
+    @media(max-width:768px){
+      .hero{grid-template-columns:1fr;gap:32px;min-height:auto;padding:28px 20px 48px}
+      .hero-right{order:-1}
+      .book-slider{height:280px}
+      .book-mockup{width:160px;height:220px}
+      .bk-emoji{font-size:36px}
+      .bk-title{font-size:14px}
+      .footer-top{grid-template-columns:1fr;gap:24px}
+      .form-card{padding:26px 18px}
+      .form-row{grid-template-columns:1fr}
+    }
+    @media(max-width:480px){
+      .products-grid{grid-template-columns:1fr 1fr;gap:12px}
+      .product-img{height:120px;font-size:42px}
+      .product-name{font-size:14px}
+      .products-header{flex-direction:column;align-items:flex-start}
+      .stats-bar{gap:14px;padding:12px 16px}
+      .stat-item{font-size:11px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Creating Magic ✨</div>
+  <div class="loading-sub">Personalising your book...</div>
+  <div class="loading-steps" id="loadingSteps">
+    <div>📸 Adding your child's photo...</div>
+    <div>🎨 Designing the cover...</div>
+    <div>✨ Weaving the story...</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- DRAWER OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- SIDE DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-close"><button onclick="closeDrawer()">✕</button></div>
+  <nav>
+    <a href="#" onclick="closeDrawer();scrollTo('how-it-works')"><span class="nav-icon">⭐</span>How It Works</a>
+    <a href="#" onclick="closeDrawer();showView('view-products')"><span class="nav-icon">📚</span>Our Books</a>
+    <a href="#" onclick="closeDrawer();scrollTo('themes')"><span class="nav-icon">🎨</span>Themes</a>
+    <a href="#" onclick="closeDrawer();scrollTo('reviews')"><span class="nav-icon">💬</span>Reviews</a>
+    <a href="#" onclick="closeDrawer();scrollTo('faq')"><span class="nav-icon">❓</span>FAQ</a>
+  </nav>
+  <button class="drawer-cta" onclick="closeDrawer();showView('view-products')">✨ Generate Free Preview</button>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     HOME VIEW
+════════════════════════════════════════════════════ -->
+<div id="view-home" class="view active">
+
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-name">CUBNEST</div>
+      <div class="logo-tag">Your Baby, Our Hero</div>
+    </div>
+    <div class="hamburger" onclick="openDrawer()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-badge">🎁 #1 Personalised Kids Books in India</div>
+      <h1 class="hero-heading">Best Gift<br>For Your <span class="hi">Kid!</span></h1>
+      <p class="hero-sub">Turn your child into the star of their own magical story. Books so personal, they'll want to read them every night.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="showView('view-products')">✨ Generate Free Preview</button>
+        <button class="btn-secondary" onclick="scrollTo('how-it-works')">How It Works</button>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item"><span class="trust-num">2,500+</span><span class="trust-label">Happy Families</span></div>
+        <div class="trust-item"><span class="trust-num">4.9 ★</span><span class="trust-label">Avg. Rating</span></div>
+        <div class="trust-item"><span class="trust-num">5–7 Days</span><span class="trust-label">Delivery</span></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="book-slider" id="bookSlider">
+        <div class="sl-float">🌟 100% Personalised</div>
+        <div class="sl-float2">📦 Premium Print Quality</div>
+
+        <div class="slide active" id="slide-0">
+          <div class="book-mockup" style="background:linear-gradient(145deg,#4ECDC4,#2C9E96)">
+            <div class="book-sl"></div>
+            <div class="bk-emoji">🧸</div>
+            <div class="bk-title">[Child's Name]<br>The Hero</div>
+            <div class="bk-sub">The Amazing Adventure Story</div>
+            <div class="bk-stars">⭐⭐⭐⭐⭐</div>
+          </div>
+        </div>
+        <div class="slide" id="slide-1">
+          <div class="book-mockup" style="background:linear-gradient(145deg,#F896BC,#E05090)">
+            <div class="book-sl"></div>
+            <div class="bk-emoji">👨‍👩‍👧</div>
+            <div class="bk-title">Our Family<br>Story</div>
+            <div class="bk-sub">A Love Story Forever</div>
+            <div class="bk-stars">💕💕💕</div>
+          </div>
+        </div>
+        <div class="slide" id="slide-2">
+          <div class="book-mockup" style="background:linear-gradient(145deg,#8EC5FC,#5B86E5)">
+            <div class="book-sl"></div>
+            <div class="bk-emoji">🚀</div>
+            <div class="bk-title">Future<br>Astronaut</div>
+            <div class="bk-sub">Career Story Book</div>
+            <div class="bk-stars">🌙⭐🌟</div>
+          </div>
+        </div>
+        <div class="slide" id="slide-3">
+          <div class="book-mockup" style="background:linear-gradient(145deg,#FDDB92,#F5A623)">
+            <div class="book-sl"></div>
+            <div class="bk-emoji">🔤</div>
+            <div class="bk-title">My ABC<br>Adventure</div>
+            <div class="bk-sub">Learn with Fun!</div>
+            <div class="bk-stars">🎈🎉🎊</div>
+          </div>
+        </div>
+
+        <div class="slide-dots" id="sliderDots">
+          <div class="dot active" onclick="goToSlide(0)"></div>
+          <div class="dot" onclick="goToSlide(1)"></div>
+          <div class="dot" onclick="goToSlide(2)"></div>
+          <div class="dot" onclick="goToSlide(3)"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item"><span class="stat-icon">🚚</span>Free Delivery on ₹500+</div>
+    <div class="stat-item"><span class="stat-icon">🔒</span>100% Secure Payment</div>
+    <div class="stat-item"><span class="stat-icon">↩️</span>7-Day Return Policy</div>
+    <div class="stat-item"><span class="stat-icon">📦</span>Premium Print Quality</div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works">
+    <div class="sec-label">Simple Process</div>
+    <h2 class="sec-title">How It Works</h2>
+    <p class="sec-sub">Creating a personalised book for your little one takes less than 5 minutes!</p>
+    <div class="how-grid">
+      <div class="how-card fade-in s1">
+        <div class="step-num">1</div>
+        <span class="how-icon">📚</span>
+        <h3>Choose a Book</h3>
+        <p>Browse 8 unique book themes — adventure, family, ABC, career and more. Each crafted with love and magic.</p>
+      </div>
+      <div class="how-card fade-in s2">
+        <div class="step-num">2</div>
+        <span class="how-icon">✏️</span>
+        <h3>Personalise It</h3>
+        <p>Add your child's name, age, photo and details. Watch them transform into the main character of the story!</p>
+      </div>
+      <div class="how-card fade-in s3">
+        <div class="step-num">3</div>
+        <span class="how-icon">✨</span>
+        <h3>Preview & Order</h3>
+        <p>Get a free live preview of your personalised book. Love it? Order and we'll print and deliver it to your home.</p>
+      </div>
+      <div class="how-card fade-in s4">
+        <div class="step-num">4</div>
+        <span class="how-icon">🎁</span>
+        <h3>Surprise & Delight</h3>
+        <p>Watch your child's face light up when they discover they're the hero of their very own magical story!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED BOOKS -->
+  <section style="background:var(--cream-dk);padding:60px 0" id="themes">
+    <div class="section" style="padding-top:0;padding-bottom:0">
+      <div class="sec-label">Popular Picks</div>
+      <h2 class="sec-title">Loved by Little Heroes</h2>
+      <p class="sec-sub">Each book is 100% personalised — your child's name, photo and story.</p>
+      <div class="feat-grid">
+        <div class="feat-card" onclick="selectProductAndGo({id:1,name:'Story Book',price:'₹750',emoji:'📖',bg:'linear-gradient(135deg,#BDF5E3,#7EE8C6)'})">
+          <div class="feat-img" style="background:linear-gradient(135deg,#BDF5E3,#7EE8C6)">📖</div>
+          <div class="feat-body">
+            <div class="feat-name">Story Book</div>
+            <div class="feat-price">₹750</div>
+            <button class="feat-btn">Personalise →</button>
+          </div>
+        </div>
+        <div class="feat-card" onclick="selectProductAndGo({id:2,name:'Family Book',price:'₹750',emoji:'👨‍👩‍👧',bg:'linear-gradient(135deg,#F8C8DC,#F0A0C0)'})">
+          <div class="feat-img" style="background:linear-gradient(135deg,#F8C8DC,#F0A0C0)">👨‍👩‍👧</div>
+          <div class="feat-body">
+            <div class="feat-name">Family Book</div>
+            <div class="feat-price">₹750</div>
+            <button class="feat-btn">Personalise →</button>
+          </div>
+        </div>
+        <div class="feat-card" onclick="selectProductAndGo({id:5,name:'ABC Book',price:'₹750',emoji:'🔤',bg:'linear-gradient(135deg,#FDDB92,#F5A623)'})">
+          <div class="feat-img" style="background:linear-gradient(135deg,#FDDB92,#F5A623)">🔤</div>
+          <div class="feat-body">
+            <div class="feat-name">ABC Book</div>
+            <div class="feat-price">₹750</div>
+            <button class="feat-btn">Personalise →</button>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:36px">
+        <button class="btn-primary" onclick="showView('view-products')">View All 8 Books →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="reviews-section" id="reviews">
+    <div class="reviews-inner">
+      <div class="sec-label" style="color:var(--brown)">Parent Love</div>
+      <h2 class="sec-title">What Families Are Saying</h2>
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"My daughter Aarohi couldn't stop screaming when she saw her name on the cover! She has read it 15 times already and makes us read it again every night. Best ₹750 I've spent!"</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#F896BC,#E05090)">P</div>
+            <div><div class="review-name">Priya Sharma</div><div class="review-loc">Mumbai, Maharashtra</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Ordered the Adventure Book for my son Vivaan's birthday. He carries it everywhere — to school, to grandma's house, everywhere! The print quality is absolutely premium."</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#4ECDC4,#2C9E96)">R</div>
+            <div><div class="review-name">Rahul Mehta</div><div class="review-loc">Bangalore, Karnataka</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Got the Family Book as a baby shower gift for my sister. She cried happy tears. CUBNEST truly understands the emotion behind gifting. Already ordered two more for cousins!"</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#A8E6CF,#56AB2F)">A</div>
+            <div><div class="review-name">Ananya Krishnan</div><div class="review-loc">Chennai, Tamil Nadu</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"My 4-year-old Arjun points at himself on every page saying 'Mummy, that's ME!' The look on his face is priceless. This book has become his most treasured possession."</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#FDDB92,#F5A623)">S</div>
+            <div><div class="review-name">Sneha Patel</div><div class="review-loc">Ahmedabad, Gujarat</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Ordered for my twin girls on Children's Day. Both had their own books and felt extra special. The delivery was on time and customer support was incredibly helpful. 10/10!"</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">M</div>
+            <div><div class="review-name">Meera Iyer</div><div class="review-loc">Hyderabad, Telangana</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The ABC book with my son's photo and name had him learning alphabets enthusiastically for the first time! He actually WANTS to read now. CubNest changed bedtime for the better."</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">K</div>
+            <div><div class="review-name">Karthik Nair</div><div class="review-loc">Pune, Maharashtra</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="sec-label">Questions?</div>
+    <h2 class="sec-title">Frequently Asked</h2>
+    <p class="sec-sub">Everything you need to know before ordering your first CUBNEST book.</p>
+    <div class="faq-wrap">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">How personalised is the book? <i class="faq-icon">+</i></div>
+        <div class="faq-a">Every book is uniquely personalised with your child's name, photo, age, and details. They appear as the main character throughout the story — it's not just a name on the cover!</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">How long does delivery take? <i class="faq-icon">+</i></div>
+        <div class="faq-a">We deliver across India in 5–7 business days. Premium express delivery (2–3 days) is also available at checkout for ₹99 extra.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What age group are these books for? <i class="faq-icon">+</i></div>
+        <div class="faq-a">Our books are designed for children aged 0–12 years. Different books are tailored for different age groups — ABC books for toddlers, adventure stories for 4–10 year olds, and more.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Can I preview the book before paying? <i class="faq-icon">+</i></div>
+        <div class="faq-a">Absolutely! You can generate a free preview of your personalised book cover instantly — no payment required. You only pay when you love it and want to order the printed book.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What if I'm not happy with my order? <i class="faq-icon">+</i></div>
+        <div class="faq-a">We have a 7-day return and refund policy. If the book quality doesn't meet your expectations, contact us at hello@cubnest.in and we'll make it right — guaranteed!</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Is my child's photo safe? <i class="faq-icon">+</i></div>
+        <div class="faq-a">Yes, completely. Your child's photo is used exclusively to personalise your book. We use bank-level encryption to store images securely and never share or sell your data to any third party.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-logo">CUBNEST</div>
+          <div class="footer-desc">Turning every child into the hero of their own magical story. Premium personalised books crafted with love, delivered to your door.</div>
+          <div class="footer-socials">
+            <div class="footer-social">📘</div>
+            <div class="footer-social">📸</div>
+            <div class="footer-social">🐦</div>
+            <div class="footer-social">▶️</div>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#" onclick="showView('view-products')">Our Books</a></li>
+            <li><a href="#" onclick="scrollTo('how-it-works')">How It Works</a></li>
+            <li><a href="#" onclick="scrollTo('reviews')">Reviews</a></li>
+            <li><a href="#" onclick="scrollTo('faq')">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">hello@cubnest.in</a></li>
+            <li><a href="#">+91 98765 43210</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms & Conditions</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 CUBNEST. All rights reserved.</span>
+        <span>Made with 💛 for little heroes</span>
+      </div>
+    </div>
+  </footer>
+</div><!-- end home view -->
+
+<!-- ════════════════════════════════════════════════════
+     PRODUCTS VIEW
+════════════════════════════════════════════════════ -->
+<div id="view-products" class="view">
+  <div style="background:var(--dark);padding:20px 24px;position:sticky;top:0;z-index:10;border-bottom:1px solid rgba(255,255,255,.05)">
+    <div style="max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center">
+      <div class="logo-name">CUBNEST</div>
+      <button class="back-btn" onclick="showView('view-home')">← Back</button>
+    </div>
+  </div>
+
+  <div class="products-header">
+    <div>
+      <div class="products-title">Choose Your <span>Story</span></div>
+      <div class="products-sub">8 magical themes • All at ₹750 • 100% personalised</div>
+    </div>
+  </div>
+
+  <div class="products-grid" id="productsGrid">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PERSONALISE VIEW
+════════════════════════════════════════════════════ -->
+<div id="view-personalise" class="view">
+  <div class="form-header">
+    <button class="back-btn" style="background:var(--cream);border:1.5px solid #EEE;color:var(--text)" onclick="showView('view-products')">← Back</button>
+    <div class="form-header-text">
+      <h2>Personalise Your Book</h2>
+      <p>Fill in your child's details to create the magic</p>
+    </div>
+    <div class="selected-badge" id="selectedBadge">📖 Story Book</div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-card">
+      <div class="form-title">Tell Us About Your Little Hero</div>
+      <div class="form-subtitle">All information is kept safe and used only to personalise your book.</div>
+
+      <form id="personaliseForm" onsubmit="handleSubmit(event)">
+        <!-- Child Name -->
+        <div class="form-group">
+          <label class="form-label">Child's Name <span class="req">*</span></label>
+          <input type="text" class="form-input" id="childName" placeholder="e.g. Aarohi, Vivaan, Arjun" maxlength="30">
+          <div class="err-msg" id="err-childName">Please enter the child's name</div>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+          <label class="form-label">Gender <span class="req">*</span></label>
+          <div class="gender-toggle">
+            <div class="gender-opt active" id="genderBoy" onclick="setGender('Boy')">👦 Boy</div>
+            <div class="gender-opt" id="genderGirl" onclick="setGender('Girl')">👧 Girl</div>
+          </div>
+        </div>
+
+        <!-- Age & Birth Month -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age <span class="req">*</span></label>
+            <select class="form-input" id="childAge">
+              <option value="">Select age</option>
+              <option value="0-1">0–1 year (Baby)</option>
+              <option value="2">2 years</option>
+              <option value="3">3 years</option>
+              <option value="4">4 years</option>
+              <option value="5">5 years</option>
+              <option value="6">6 years</option>
+              <option value="7">7 years</option>
+              <option value="8">8 years</option>
+              <option value="9">9 years</option>
+              <option value="10">10 years</option>
+              <option value="11">11 years</option>
+              <option value="12">12 years</option>
+            </select>
+            <div class="err-msg" id="err-childAge">Please select age</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Birth Month <span class="req">*</span></label>
+            <select class="form-input" id="birthMonth">
+              <option value="">Select month</option>
+              <option>January</option><option>February</option><option>March</option>
+              <option>April</option><option>May</option><option>June</option>
+              <option>July</option><option>August</option><option>September</option>
+              <option>October</option><option>November</option><option>December</option>
+            </select>
+            <div class="err-msg" id="err-birthMonth">Please select birth month</div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label">Your Email <span class="req">*</span></label>
+          <input type="email" class="form-input" id="parentEmail" placeholder="yourname@example.com">
+          <div class="err-msg" id="err-parentEmail">Please enter a valid email address</div>
+        </div>
+
+        <!-- Photo Upload -->
+        <div class="form-group">
+          <label class="form-label">Upload Child's Photo <span class="req">*</span></label>
+          <div class="upload-area" id="uploadArea" onclick="document.getElementById('photoInput').click()">
+            <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" onchange="handlePhoto(event)">
+            <img id="photo-preview" alt="Child photo preview">
+            <div id="uploadPlaceholder">
+              <div class="upload-icon">📷</div>
+              <div class="upload-text">Click to upload photo</div>
+              <div class="upload-hint">JPG, PNG or WEBP • Max 5MB</div>
+            </div>
+          </div>
+          <div class="err-msg" id="err-photo">Please upload your child's photo</div>
+        </div>
+
+        <!-- Consent -->
+        <div class="form-group">
+          <div class="consent-wrap">
+            <input type="checkbox" id="consentCheck">
+            <label class="consent-text" for="consentCheck">
+              I confirm that I am at least 18 years old, am the parent or legal guardian of the child, and have full authority to share this child's information and photo for the purpose of creating a personalised book. I agree to CUBNEST's <a href="#" style="color:var(--orange)">Privacy Policy</a> and <a href="#" style="color:var(--orange)">Terms of Service</a>.
+            </label>
+          </div>
+          <div class="err-msg" id="err-consent">Please confirm by checking the box above</div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          ✨ Generate My Free Preview →
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PREVIEW VIEW
+════════════════════════════════════════════════════ -->
+<div id="view-preview" class="view">
+  <div class="preview-header">
+    <div class="logo-name">CUBNEST</div>
+    <button class="back-btn" onclick="showView('view-personalise')">← Edit Details</button>
+  </div>
+
+  <div class="preview-content">
+    <div class="preview-badge">✨ FREE PREVIEW READY</div>
+    <h1 class="preview-title">
+      <span id="prevChildName" class="cn">Your Child</span>'s<br>Book Is Ready!
+    </h1>
+    <p class="preview-subtitle">Here's a preview of how your personalised book will look. Order now to get the printed copy delivered home.</p>
+
+    <div class="book-showcase">
+      <div class="book-3d">
+        <div class="bk-cover" id="previewBookCover" style="background:linear-gradient(145deg,#4ECDC4,#2C9E96)">
+          <div class="bk-spine"></div>
+          <img id="previewChildPhoto" class="bk-child-photo" alt="child">
+          <div class="bk-child-initial" id="previewInitial">A</div>
+          <div class="bk-cover-name" id="previewName">Aarohi</div>
+          <div class="bk-cover-ttl" id="previewBookTitle">The Amazing Adventure</div>
+          <div class="bk-deco" id="previewDeco">⭐ ✨ ⭐</div>
+          <div class="bk-cubnest">CUBNEST</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-details">
+      <h3>📋 Your Order Summary</h3>
+      <div class="detail-row"><span class="d-label">Book Type</span><span class="d-val" id="d-book">Story Book</span></div>
+      <div class="detail-row"><span class="d-label">Child's Name</span><span class="d-val" id="d-name">—</span></div>
+      <div class="detail-row"><span class="d-label">Gender</span><span class="d-val" id="d-gender">—</span></div>
+      <div class="detail-row"><span class="d-label">Age</span><span class="d-val" id="d-age">—</span></div>
+      <div class="detail-row"><span class="d-label">Birth Month</span><span class="d-val" id="d-month">—</span></div>
+      <div class="detail-row"><span class="d-label">Price</span><span class="d-val" style="color:var(--orange);font-size:20px">₹750</span></div>
+    </div>
+
+    <div class="preview-actions">
+      <button class="btn-order" onclick="placeOrder()">🛒 Order Now – ₹750</button>
+      <button class="btn-share" onclick="sharePreview()">📤 Share Preview</button>
+    </div>
+    <div class="preview-guarantee">🔒 Secure checkout &nbsp;•&nbsp; 7-day return policy &nbsp;•&nbsp; Premium print guaranteed</div>
+  </div>
+</div>
+
+
+<script>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   STATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const state = {
+  selectedProduct: null,
+  gender: 'Boy',
+  childPhoto: null,
+  childPhotoDataUrl: null
+};
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PRODUCTS DATA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const products = [
+  { id:1, name:'Story Book', desc:'Your child stars in a magical adventure tale', emoji:'📖', bg:'linear-gradient(145deg,#4ECDC4,#2C9E96)', price:'₹750', mrp:'₹1,499', save:'Save 50%', coverDeco:'⭐ ✨ ⭐', bookTitle:'The Amazing Adventure' },
+  { id:2, name:'Family Book', desc:'A heartwarming story about your whole family', emoji:'👨‍👩‍👧', bg:'linear-gradient(145deg,#F896BC,#E05090)', price:'₹750', mrp:'₹1,499', save:'Save 50%', coverDeco:'💕 💕 💕', bookTitle:'Our Family Story' },
+  { id:3, name:'Color Book', desc:'An artistic colouring adventure with your child', emoji:'🎨', bg:'linear-gradient(145deg,#FEE140,#FA709A)', price:'₹750', mrp:'₹1,499', save:'Save 50%', coverDeco:'🎨 🖍️ 🎨', bookTitle:'Colors of My World' },
+  { id:4, name:'Future Career Book', desc:'Explore dream careers with your little one', emoji:'🚀', bg:'linear-gradient(145deg,#8EC5FC,#5B86E5)', price:'₹750', mrp:'₹1,499', save:'Save 50%', coverDeco:'🌙 ⭐ 🌟', bookTitle:'My Dream Career' },
+  { id:5, name:'ABC Book', desc:'Learn alphabets in the most personalised way', emoji:'🔤', bg:'linear-gradient(145deg,#FDDB92,#F5A623)', price:'₹750', mrp:'₹1,499', save:'Save 50%', coverDeco:'🎈 🎉 🎊', bookTitle:'My ABC Adventure' },
+  { id:6, name:'Fully Personalised Story', desc:'A completely unique story written just for them', emoji:'✨', bg:'linear-gradient(145deg,#FF6B35,#FF8C5A)', price:'₹750', mrp:'₹1,999', save:'Save 63%', coverDeco:'✨ 👑 ✨', bookTitle:'The Hero\'s Journey' },
+  { id:7, name:'Poem Book', desc:'Beautiful poems featuring your child as the star', emoji:'🎵', bg:'linear-gradient(145deg,#A8E6CF,#56AB2F)', price:'₹750', mrp:'₹1,499', save:'Save 50%', coverDeco:'🎵 🌸 🎵', bookTitle:'Songs of My Heart' },
+  { id:8, name:'Personalised Magazine', desc:'A premium glossy magazine all about your child', emoji:'📰', bg:'linear-gradient(145deg,#f093fb,#f5576c)', price:'₹750', mrp:'₹1,999', save:'Save 63%', coverDeco:'⭐ 💫 ⭐', bookTitle:'Star of the Week' }
+];
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   VIEW NAVIGATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'view-products') renderProducts();
+  closeDrawer();
+}
+
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DRAWER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SLIDER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let currentSlide = 0;
+const totalSlides = 4;
+
+function goToSlide(n) {
+  document.getElementById('slide-' + currentSlide).classList.remove('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.remove('active');
+  currentSlide = n;
+  document.getElementById('slide-' + currentSlide).classList.add('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.add('active');
+}
+
+setInterval(() => goToSlide((currentSlide + 1) % totalSlides), 3200);
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PRODUCTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="selectProduct(${p.id})">
+      <div class="product-img" style="background:${p.bg}">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-price-row">
+          <div class="product-price">${p.price}</div>
+          <div>
+            <div class="product-mrp">${p.mrp}</div>
+            <div class="product-save">${p.save}</div>
+          </div>
+        </div>
+        <button class="btn-personalise">✏️ Personalise</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectProduct(id) {
+  state.selectedProduct = products.find(p => p.id === id);
+  document.getElementById('selectedBadge').textContent = state.selectedProduct.emoji + ' ' + state.selectedProduct.name;
+  showView('view-personalise');
+}
+
+function selectProductAndGo(p) {
+  state.selectedProduct = products.find(pr => pr.id === p.id) || { name: p.name, emoji: p.emoji, bg: p.bg, price: '₹750', mrp: '₹1,499', save: 'Save 50%', coverDeco: '⭐ ✨ ⭐', bookTitle: p.name };
+  document.getElementById('selectedBadge').textContent = state.selectedProduct.emoji + ' ' + state.selectedProduct.name;
+  showView('view-personalise');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   GENDER TOGGLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function setGender(g) {
+  state.gender = g;
+  document.getElementById('genderBoy').classList.toggle('active', g === 'Boy');
+  document.getElementById('genderGirl').classList.toggle('active', g === 'Girl');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PHOTO UPLOAD
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function handlePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  // Validate type
+  const allowed = ['image/jpeg','image/png','image/webp'];
+  if (!allowed.includes(file.type)) {
+    showToast('⚠️ Please upload a JPG, PNG or WEBP image');
+    return;
+  }
+  // Validate size (5MB)
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('⚠️ Image must be under 5MB');
+    return;
+  }
+
+  state.childPhoto = file;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    state.childPhotoDataUrl = ev.target.result;
+    const preview = document.getElementById('photo-preview');
+    preview.src = ev.target.result;
+    preview.style.display = 'block';
+    document.getElementById('uploadPlaceholder').style.display = 'none';
+    document.getElementById('uploadArea').classList.add('has-img');
+    hideErr('photo');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* drag-drop support */
+const uploadArea = document.getElementById('uploadArea');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor = 'var(--orange)'; });
+uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = ''; });
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.style.borderColor = '';
+  const file = e.dataTransfer.files[0];
+  if (file) { document.getElementById('photoInput').files = e.dataTransfer.files; handlePhoto({ target: { files: [file] } }); }
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   FORM VALIDATION & SUBMIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function val(id) { return document.getElementById(id).value.trim(); }
+function showErr(id) {
+  document.getElementById(id === 'photo' || id === 'consent' ? 'err-' + id : 'err-' + id).style.display = 'block';
+  if (!['photo','consent'].includes(id)) document.getElementById(id).classList.add('err');
+}
+function hideErr(id) {
+  const el = document.getElementById('err-' + id);
+  if (el) el.style.display = 'none';
+  const inp = document.getElementById(id);
+  if (inp) inp.classList.remove('err');
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  let valid = true;
+
+  // Validate each field
+  ['childName','childAge','birthMonth','parentEmail'].forEach(id => hideErr(id));
+  hideErr('photo'); hideErr('consent');
+
+  if (!val('childName')) { showErr('childName'); valid = false; }
+  if (!val('childAge')) { showErr('childAge'); valid = false; }
+  if (!val('birthMonth')) { showErr('birthMonth'); valid = false; }
+
+  const email = val('parentEmail');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('parentEmail'); valid = false; }
+  if (!state.childPhoto) { showErr('photo'); valid = false; }
+  if (!document.getElementById('consentCheck').checked) { showErr('consent'); valid = false; }
+
+  if (!valid) {
+    showToast('⚠️ Please fill all required fields');
+    return;
+  }
+
+  // Show loading
+  const overlay = document.getElementById('loading');
+  overlay.classList.add('show');
+
+  // Simulate API call (replace with real Firebase call)
+  const steps = document.getElementById('loadingSteps').children;
+  let s = 0;
+  const stepInterval = setInterval(() => {
+    if (s < steps.length) {
+      steps[s].style.color = 'var(--orange)';
+      steps[s].style.fontWeight = '700';
+      s++;
+    }
+  }, 700);
+
+  setTimeout(() => {
+    clearInterval(stepInterval);
+    overlay.classList.remove('show');
+
+    // Save data to localStorage (replace with Firebase in production)
+    const formData = {
+      childName: val('childName'),
+      gender: state.gender,
+      age: val('childAge'),
+      month: val('birthMonth'),
+      email: val('parentEmail'),
+      product: state.selectedProduct ? state.selectedProduct.name : 'Story Book',
+      timestamp: new Date().toISOString()
+    };
+    try { localStorage.setItem('cubnest_last_order', JSON.stringify(formData)); } catch(err) {}
+
+    renderPreview(formData);
+    showView('view-preview');
+    showToast('✨ Your preview is ready!');
+  }, 2800);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   RENDER PREVIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderPreview(data) {
+  const p = state.selectedProduct || products[0];
+  document.getElementById('prevChildName').textContent = data.childName;
+  document.getElementById('previewName').textContent = data.childName;
+  document.getElementById('previewBookTitle').textContent = p.bookTitle || 'The Amazing Adventure';
+  document.getElementById('previewDeco').textContent = p.coverDeco || '⭐ ✨ ⭐';
+  document.getElementById('previewBookCover').style.background = p.bg;
+
+  // Show photo or initial
+  const photoEl = document.getElementById('previewChildPhoto');
+  const initialEl = document.getElementById('previewInitial');
+  if (state.childPhotoDataUrl) {
+    photoEl.src = state.childPhotoDataUrl;
+    photoEl.style.display = 'block';
+    initialEl.style.display = 'none';
+  } else {
+    initialEl.textContent = data.childName.charAt(0).toUpperCase();
+    initialEl.style.display = 'flex';
+    photoEl.style.display = 'none';
+  }
+
+  // Order summary
+  document.getElementById('d-book').textContent = p.name;
+  document.getElementById('d-name').textContent = data.childName;
+  document.getElementById('d-gender').textContent = data.gender === 'Boy' ? '👦 Boy' : '👧 Girl';
+  document.getElementById('d-age').textContent = data.age + ' years';
+  document.getElementById('d-month').textContent = data.month;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ORDER & SHARE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function placeOrder() {
+  // Replace with Razorpay / PayU integration
+  showToast('🛒 Redirecting to secure checkout...');
+  setTimeout(() => alert('🎉 In production, this connects to your payment gateway (Razorpay / PayU)\n\nOrder: ₹750 for ' + (state.selectedProduct ? state.selectedProduct.name : 'Story Book')), 800);
+}
+
+function sharePreview() {
+  const name = document.getElementById('d-name').textContent;
+  if (navigator.share) {
+    navigator.share({ title: 'CUBNEST – ' + name + "'s Book", text: 'Check out ' + name + "'s personalised book from CUBNEST!", url: window.location.href });
+  } else {
+    navigator.clipboard.writeText(window.location.href).then(() => showToast('🔗 Link copied to clipboard!'));
+  }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   FAQ ACCORDION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function toggleFaq(el) {
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) el.classList.add('open');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TOAST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   FIREBASE INTEGRATION STUBS
+   (Replace these with real Firebase calls)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/*
+// 1. Install Firebase SDK in your project:
+//    npm install firebase
+//
+// 2. Initialize Firebase (in firebase-config.js):
+//
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, addDoc } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+// 3. Upload photo & save form data:
+async function saveOrderToFirebase(formData, photoFile) {
+  try {
+    // Upload image
+    const imageRef = ref(storage, `child-photos/${Date.now()}_${photoFile.name}`);
+    const snapshot = await uploadBytes(imageRef, photoFile);
+    const photoURL = await getDownloadURL(snapshot.ref);
+
+    // Save to Firestore
+    const docRef = await addDoc(collection(db, 'orders'), {
+      ...formData,
+      photoURL,
+      status: 'preview',
+      createdAt: new Date()
+    });
+
+    console.log('Order saved:', docRef.id);
+    return docRef.id;
+  } catch (err) {
+    console.error('Firebase error:', err);
+    throw err;
+  }
+}
+*/
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   INIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// Default product if none selected
+state.selectedProduct = products[0];
+
+// Intersection observer for fade-in animations
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.style.animationPlayState = 'running'; } });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-in').forEach(el => {
+  el.style.animationPlayState = 'paused';
+  observer.observe(el);
+});
+
+// Keyboard: close drawer on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// Real-time name preview in form
+document.getElementById('childName').addEventListener('input', function() {
+  hideErr('childName');
+});
+</script>
+</body>
+</html>
